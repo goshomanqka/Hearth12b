@@ -173,7 +173,7 @@ export const savePropertyInputSchema = z
     kind: z.enum(propertyKinds),
     type: z.enum(propertyTypes),
     beds: z.number().int().min(0).max(100),
-    baths: z.number().finite().min(0).max(100),
+    baths: z.number().finite().min(1).max(100),
     size: z.number().int().positive().max(10_000_000),
     description: z.string().trim().min(1).max(20_000),
     images: z

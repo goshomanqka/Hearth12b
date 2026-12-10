@@ -2,12 +2,43 @@ import { describe, expect, it } from "vitest";
 import {
   assertPropertyOwnership,
   assertUploadPayload,
+  savePropertyInputSchema,
   validatePropertyMedia,
 } from "./marketplace";
 
 const storageImage = "/manus-storage/marketplace/100/photo.webp";
 
 describe("marketplace validation", () => {
+  it("requires at least one bathroom when saving a property", () => {
+    const property = {
+      title: "Bright apartment",
+      location: "Downtown",
+      address: "10 Main Street",
+      city: "New York",
+      price: 250_000,
+      kind: "sale",
+      type: "Apartment",
+      beds: 2,
+      baths: 1,
+      size: 80,
+      description: "A bright apartment with a spacious living room.",
+      images: [storageImage],
+      amenities: [],
+      tourKind: "none",
+      status: "draft",
+    } as const;
+
+    expect(savePropertyInputSchema.safeParse(property).success).toBe(true);
+    const withoutBathroom = savePropertyInputSchema.safeParse({
+      ...property,
+      baths: 0,
+    });
+    expect(withoutBathroom.success).toBe(false);
+    if (!withoutBathroom.success) {
+      expect(withoutBathroom.error.issues[0]?.path).toEqual(["baths"]);
+    }
+  });
+
   it("requires at least one property photograph", () => {
     expect(validatePropertyMedia([], "none", null)).toContain("at least one");
   });
